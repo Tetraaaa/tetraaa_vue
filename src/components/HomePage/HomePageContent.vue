@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { onMounted, ref } from "vue";
+import quitMenuSound from "@/assets/audio/menu_close.ogg";
 import HomePageAnimations from "@/components/HomePage/HomePageAnimations.vue";
+import { getLandingPageVideo } from "@/tools/video";
+import { ref } from "vue";
+import Navigation from "./Navigation.vue";
 import NierButton from "./NierButton.vue";
 import NierLeftBars from "./NierLeftBars.vue";
-import Navigation from "./Navigation.vue";
 import Options from "./Options.vue";
-import quitMenuSound from "@/assets/audio/menu_close.ogg";
-import { getLandingPageVideo } from "@/tools/video";
 
 const emit = defineEmits(["show-landing"]);
 
@@ -81,23 +81,26 @@ function animateTriangles() {
     document.body.appendChild(svg);
     let availableCoords: Coords[] = [];
 
-    let TRIANGLES_PER_ROW = 16;
-    let TRIANGLES_PER_COLUMN = 8;
-    if (document.body.clientWidth < document.body.clientHeight) {
-        //L'écran est en mode portrait, on passe à 16 triangles en hauteur et 8 en largeur pour éviter qu'ils soient tout étirés
-        TRIANGLES_PER_COLUMN = 16;
-        TRIANGLES_PER_ROW = 8;
+    let TRIANGLE_WIDTH = 125
+    let TRIANGLE_HEIGHT = 120
+    let trianglesPerRow = Math.ceil(document.body.clientWidth / TRIANGLE_WIDTH);
+    let trianglesPerColumn = Math.ceil(document.body.clientHeight / TRIANGLE_HEIGHT);
+
+    if (trianglesPerColumn * trianglesPerRow < 100) {
+        TRIANGLE_WIDTH /= 2
+        TRIANGLE_HEIGHT /= 2
+        trianglesPerRow *= 2
+        trianglesPerColumn *= 2
     }
 
-    let triangleWidth = Math.ceil(document.body.clientWidth / TRIANGLES_PER_ROW);
-    let triangleHeight = Math.ceil(document.body.clientHeight / TRIANGLES_PER_COLUMN);
+    const delayBetweenPasses = (600 / (trianglesPerRow * trianglesPerColumn)) * 8
 
     //On génère toutes les coordonnées possibles (la boucle commence à -1 pour qu'il n'y ait pas de trou à gauche de l'écran)
-    for (let i = -1; i < TRIANGLES_PER_ROW; i++) {
-        for (let j = 0; j < TRIANGLES_PER_COLUMN; j++) {
+    for (let i = -1; i < trianglesPerRow; i++) {
+        for (let j = 0; j < trianglesPerColumn; j++) {
             availableCoords.push({
-                x: i * triangleWidth,
-                y: j * triangleHeight,
+                x: i * TRIANGLE_WIDTH,
+                y: j * TRIANGLE_HEIGHT,
                 inverted: i % 2 == 0 ? j % 2 == 1 : j % 2 == 0,
             });
         }
@@ -119,10 +122,11 @@ function animateTriangles() {
         for (let i = 0; i < 8; i++) {
             let randomIndex = Math.floor(Math.random() * availableCoords.length);
             let picked = availableCoords[randomIndex];
-            container.appendChild(generateSVGTriangle(picked.x, picked.y, triangleWidth, picked.inverted));
+            if (!picked) break;
+            container.appendChild(generateSVGTriangle(picked.x, picked.y, TRIANGLE_WIDTH, picked.inverted));
             availableCoords.splice(randomIndex, 1);
         }
-    }, 30);
+    }, delayBetweenPasses);
 }
 </script>
 

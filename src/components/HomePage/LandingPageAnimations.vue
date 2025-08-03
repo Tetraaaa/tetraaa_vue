@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, onUnmounted } from "vue";
+import { onBeforeUnmount, onMounted } from "vue";
 import menuOpenSound from "../../assets/audio/menu_open.ogg";
 
 const emit = defineEmits(["animations-finished"]);
@@ -33,27 +33,31 @@ function animateTriangles() {
     let container = document.querySelector(".lines")!;
     let availableCoords: Coords[] = [];
 
-    let TRIANGLES_PER_ROW = 16;
-    let TRIANGLES_PER_COLUMN = 8;
-    if (document.body.clientWidth < document.body.clientHeight) {
-        //L'écran est en mode portrait, on passe à 16 triangles en hauteur et 8 en largeur pour éviter qu'ils soient tout étirés
-        TRIANGLES_PER_COLUMN = 16;
-        TRIANGLES_PER_ROW = 8;
+    let TRIANGLE_WIDTH = 125
+    let TRIANGLE_HEIGHT = 120
+    let trianglesPerRow = Math.ceil(document.body.clientWidth / TRIANGLE_WIDTH);
+    let trianglesPerColumn = Math.ceil(document.body.clientHeight / TRIANGLE_HEIGHT);
+
+    if (trianglesPerColumn * trianglesPerRow < 100) {
+        TRIANGLE_WIDTH /= 2
+        TRIANGLE_HEIGHT /= 2
+        trianglesPerRow *= 2
+        trianglesPerColumn *= 2
     }
 
-    let triangleWidth = Math.ceil(document.body.clientWidth / TRIANGLES_PER_ROW);
-    let triangleHeight = Math.ceil(document.body.clientHeight / TRIANGLES_PER_COLUMN);
 
     //On génère toutes les coordonnées possibles (la boucle commence à -1 pour qu'il n'y ait pas de trou à gauche de l'écran)
-    for (let i = -1; i < TRIANGLES_PER_ROW; i++) {
-        for (let j = 0; j < TRIANGLES_PER_COLUMN; j++) {
+    for (let i = 0; i < trianglesPerRow; i++) {
+        for (let j = 0; j < trianglesPerColumn; j++) {
             availableCoords.push({
-                x: i * triangleWidth,
-                y: j * triangleHeight,
+                x: i * TRIANGLE_WIDTH,
+                y: j * TRIANGLE_HEIGHT,
                 inverted: i % 2 == 0 ? j % 2 == 1 : j % 2 == 0,
             });
         }
     }
+
+    const delayBetweenPasses = (600 / (trianglesPerRow * trianglesPerColumn)) * 8
 
     //Toutes les 30ms, on affiche 8 nouveaux triangles isocèles aléatoires parmi ceux qui ne sont pas encore affichés
     let interval = setInterval(() => {
@@ -65,10 +69,11 @@ function animateTriangles() {
         for (let i = 0; i < 8; i++) {
             let randomIndex = Math.floor(Math.random() * availableCoords.length);
             let picked = availableCoords[randomIndex];
-            container.appendChild(generateTriangle(picked.x, picked.y, triangleHeight, triangleWidth, picked.inverted));
+            if (!picked) break;
+            container.appendChild(generateTriangle(picked.x, picked.y, TRIANGLE_HEIGHT, TRIANGLE_WIDTH, picked.inverted));
             availableCoords.splice(randomIndex, 1);
         }
-    }, 30);
+    }, delayBetweenPasses);
 }
 
 function generateTriangle(x: number, y: number, height: number, width: number, inverted: boolean) {
