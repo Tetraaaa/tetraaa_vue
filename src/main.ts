@@ -1,8 +1,8 @@
 import "./assets/main.css";
 
 import { createApp, ref, type Ref } from "vue";
-import HomePage from "./pages/HomePage.vue";
 import { createRouter, createWebHistory } from "vue-router";
+import HomePage from "./pages/HomePage.vue";
 
 const routes = [
     {
@@ -12,6 +12,10 @@ const routes = [
     {
         path: "/burger",
         component: () => import("./pages/BurgerPage.vue"),
+    },
+    {
+        path: "/cards",
+        component: () => import("./pages/CardPage.vue"),
     },
     {
         path: "/piano",
@@ -75,9 +79,9 @@ const router = createRouter({
 import { Howler } from "howler";
 
 //Musiques et voix de fond --------------------------
+import App from "./App.vue";
 import nierBackgroundMusic from "./assets/audio/music.ogg";
 import nierBackgroundVoices from "./assets/audio/vocals.ogg";
-import App from "./App.vue";
 
 const DEFAULT_VOLUME = 0.3; //Volume maximal de la musique et des voix
 const TRANSITION_TIME_IN_MILISECONDS = 800; //Réduire pour accélérer la vitesse des transitions musicales, augmenter pour les ralentir
